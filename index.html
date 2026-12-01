@@ -1,11 +1,100 @@
 <!doctype html>
-<html lang="en" class="cases-loading">
+<html lang="en" class="cases-loading is-loading">
 
 <head>
     <!-- Hide case studies until their on-demand styles load (scripts/cases.js) -->
     <style>
         .cases-loading [data-case] {
             visibility: hidden;
+        }
+
+        /* ---------- Loading screen (inline so it paints before any CSS/JS arrives) ---------- */
+        html.is-loading,
+        html.is-loading body {
+            overflow: hidden;
+        }
+
+        .site-loader {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            display: grid;
+            place-content: center;
+            justify-items: center;
+            gap: 22px;
+            background: #0a0a10;
+            color: #b5c4de;
+            font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+            transition: opacity 0.45s ease, visibility 0s linear 0.45s;
+        }
+
+        .site-loader.is-done {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .site-loader__atom {
+            width: 96px;
+            height: 96px;
+            overflow: visible;
+            filter: drop-shadow(0 0 18px rgba(45, 197, 255, 0.35));
+        }
+
+        .site-loader__orbits {
+            transform-origin: 50px 50px;
+            animation: site-loader-spin 6s linear infinite;
+        }
+
+        .site-loader__electron {
+            transform-origin: 50px 50px;
+            animation: site-loader-spin 1.8s linear infinite;
+        }
+
+        .site-loader__electron:nth-of-type(2) { animation-duration: 2.4s; animation-direction: reverse; }
+        .site-loader__electron:nth-of-type(3) { animation-duration: 3s; }
+
+        .site-loader__nucleus {
+            transform-origin: 50px 50px;
+            animation: site-loader-pulse 1.6s ease-in-out infinite;
+        }
+
+        .site-loader__name {
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: 0.32em;
+            margin-right: -0.32em; /* optically centre the tracked caps */
+            background: linear-gradient(165deg, #2dfff9, #2dc5ff 45%, #9300ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .site-loader__status {
+            margin-top: -12px;
+            font-size: 12px;
+            letter-spacing: 0.08em;
+            color: #7d8aa3;
+        }
+
+        .site-loader__status span {
+            animation: site-loader-dot 1.2s infinite both;
+        }
+
+        .site-loader__status span:nth-child(2) { animation-delay: 0.2s; }
+        .site-loader__status span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes site-loader-spin { to { transform: rotate(360deg); } }
+        @keyframes site-loader-pulse { 50% { transform: scale(0.82); } }
+        @keyframes site-loader-dot { 0%, 80%, 100% { opacity: 0.2; } 40% { opacity: 1; } }
+
+        @media (prefers-reduced-motion: reduce) {
+            .site-loader__orbits,
+            .site-loader__electron,
+            .site-loader__nucleus,
+            .site-loader__status span {
+                animation: none;
+            }
         }
     </style>
     <meta charset="utf-8">
@@ -32,6 +121,68 @@
 </head>
 
 <body>
+    <!-- Loading screen: hidden by the script below once styles, case studies and fonts are ready -->
+    <div class="site-loader" id="site-loader" role="status" aria-live="polite">
+        <svg class="site-loader__atom" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+            <defs>
+                <linearGradient id="site-loader-grad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#2dfff9" />
+                    <stop offset="0.45" stop-color="#2dc5ff" />
+                    <stop offset="1" stop-color="#9300ff" />
+                </linearGradient>
+            </defs>
+            <g class="site-loader__orbits" fill="none" stroke="url(#site-loader-grad)" stroke-width="4">
+                <ellipse cx="50" cy="50" rx="46" ry="17" />
+                <ellipse cx="50" cy="50" rx="46" ry="17" transform="rotate(60 50 50)" />
+                <ellipse cx="50" cy="50" rx="46" ry="17" transform="rotate(120 50 50)" />
+            </g>
+            <g fill="#2dfff9">
+                <circle class="site-loader__electron" cx="50" cy="4" r="3.2" />
+                <circle class="site-loader__electron" cx="96" cy="50" r="3.2" />
+                <circle class="site-loader__electron" cx="50" cy="96" r="3.2" />
+            </g>
+            <circle class="site-loader__nucleus" cx="50" cy="50" r="10" fill="url(#site-loader-grad)" />
+        </svg>
+        <div class="site-loader__name">ATOMIC LABS</div>
+        <div class="site-loader__status">Loading<span>.</span><span>.</span><span>.</span></div>
+    </div>
+    <script>
+        /* Hide the loader once case-study styles are in (cases.js drops .cases-loading)
+           and fonts are ready. Shows for at least 500ms so it never flickers; gives up after 8s. */
+        (function () {
+            var root = document.documentElement;
+            var loader = document.getElementById('site-loader');
+            var start = Date.now();
+            var done = false;
+
+            function hide() {
+                if (done) return;
+                done = true;
+                var wait = Math.max(0, 500 - (Date.now() - start));
+                setTimeout(function () {
+                    root.classList.remove('is-loading');
+                    loader.classList.add('is-done');
+                    loader.setAttribute('aria-hidden', 'true');
+                    setTimeout(function () { loader.remove(); }, 600);
+                }, wait);
+            }
+
+            function stylesReady() {
+                return new Promise(function (resolve) {
+                    if (!root.classList.contains('cases-loading')) return resolve();
+                    new MutationObserver(function (list, obs) {
+                        if (!root.classList.contains('cases-loading')) { obs.disconnect(); resolve(); }
+                    }).observe(root, { attributes: true, attributeFilter: ['class'] });
+                });
+            }
+
+            var fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+            Promise.all([stylesReady(), fontsReady]).then(function () {
+                requestAnimationFrame(function () { requestAnimationFrame(hide); });
+            });
+            setTimeout(hide, 8000);
+        })();
+    </script>
     <header data-nav-status="not-active" class="nav">
         <button type="button" data-nav-control="close" aria-hidden="true" tabindex="-1" class="nav__dark-overlay"></button>
         <nav aria-label="Primary navigation" class="nav__main">
@@ -255,7 +406,7 @@
                         <div class="hero--inner">
                             <div class="hero-copy"> <!--div class="kicker"> Online Travel &amp; Booking &middot; Three Site Iterations </div-->
                                 <h1> <span>Changing</span> <span>the Direction</span> <span> of <em>Convention.</em> </span> </h1>
-                                <p> One continuous thread of work, three different brands. I led the information architecture and UX through three successive site iterations � Trip.com, CheapTickets, and Orbitz � carrying user research, competitive analysis, and a growing brand portfolio through every relaunch.
+                                <p>MasterCard's content and functionality lived across multiple platforms, with no shared taxonomy or navigational structure tying them together. Before any of it could move, someone had to map what existed. I owned the pre-deployment work &mdash; content inventory, taxonomy, sitemap, and wireframes &mdash; behind a single application built to carry all of it forward.
                                     
                                     <a class="btn ghost case-study" href="https://mastercard-case-study.netlify.app/" target="_blank" rel="noopener" aria-label="Mastercard case study (opens in a new tab)">Case Study</a>
                                     
@@ -366,6 +517,25 @@
 
                                 
                                 
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <template data-case="eia">
+            <div data-horizontal-scroll-panel class="horizontal__panel eia">
+                <div class="horizontal__panel-inner">
+                    <div class="hero">
+                        <div class="hero-streams" aria-hidden="true"></div>
+                        <div class="hero-inner">
+                            <div class="kicker">Energy Information Administration (EIA) &middot; U.S. Department of Energy</div>
+                            <h1 class="display">A million pages.<br>One modern <em>standard</em>.</h1>
+                            <p>EIA's public-facing web presence had grown to over a million pages built on legacy JavaScript and non-responsive templates. I was brought in to convert the site to modern, mobile-friendly standards &mdash; rebuilding it page by page without ever taking it offline.
+
+                                    <a class="btn ghost case-study" href="https://energy-information-administration.netlify.app/" target="_blank" rel="noopener" aria-label="Energy Information Administration case study (opens in a new tab)">Case Study</a>
+
                             </p>
                         </div>
                     </div>
@@ -865,28 +1035,28 @@
         <div class="footer__col">
           <p class="eyebrow">Case Studies</p>
           <div class="footer__links">
-<a data-underline-link="" href="https://disney-case-study.netlify.app/"><img src="https://disney-case-study.netlify.app/images/og-image.jpg" loading="lazy" alt="Disney" class="thumbnail" />Disney</a>
-<a data-underline-link="" href="https://diginext-films.netlify.app/"><img src="https://diginext-films.netlify.app/images/og-image.jpg" loading="lazy" alt="DigiNext" class="thumbnail" />DigiNext</a>
-<a data-underline-link="" href="https://travel-websites-case-study.netlify.app/"><img src="https://travel-websites-case-study.netlify.app/images/og-image.jpg" loading="lazy" alt="Travel" class="thumbnail" />Travel</a>
-<a data-underline-link="" href="https://rock-bottom-brewery.netlify.app/"><img src="https://rock-bottom-brewery.netlify.app/images/og-image.jpg" loading="lazy" alt="Rock Bottom Brewery" class="thumbnail" />Rock Bottom Brewery</a>
-<a data-underline-link="" href="https://red-robin-case-study.netlify.app/"><img src="https://red-robin-case-study.netlify.app/images/og-image.jpg" loading="lazy" alt="Red Robin" class="thumbnail" />Red Robin</a>
-<a data-underline-link="" href="https://old-chicago.netlify.app/"><img src="https://old-chicago.netlify.app/images/og-image.jpg" loading="lazy" alt="Old Chicago" class="thumbnail" />Old Chicago</a>
-<a data-underline-link="" href="https://boston-market.netlify.app/"><img src="https://boston-market.netlify.app/images/og-image.jpg" loading="lazy" alt="Boston Market" class="thumbnail" />Boston Market</a>
-<a data-underline-link="" href="https://energy-information-administration.netlify.app/"><img src="https://energy-information-administration.netlify.app/images/og-image.jpg" loading="lazy" alt="Energy Information Administration (EIA)" class="thumbnail" />Energy Information Administration (EIA)</a>
-<a data-underline-link="" href="https://fastsigns.netlify.app/"><img src="https://fastsigns.netlify.app/images/og-image.jpg" loading="lazy" alt="FastSigns" class="thumbnail" />FastSigns</a>
+<a data-underline-link="" href="https://disney-case-study.netlify.app/" target="_blank" rel="noopener" aria-label="Disney case study (opens in a new tab)"><img src="https://disney-case-study.netlify.app/images/og-image.jpg" loading="lazy" alt="Disney" class="thumbnail" /><span class="footer__item-text"><span class="footer__item-name">Disney</span><span class="eyebrow footer__item-byline">Websites</span></span></a>
+<a data-underline-link="" href="https://diginext-films.netlify.app/" target="_blank" rel="noopener" aria-label="DigiNext case study (opens in a new tab)"><img src="https://diginext-films.netlify.app/images/og-image.jpg" loading="lazy" alt="DigiNext" class="thumbnail" /><span class="footer__item-text"><span class="footer__item-name">DigiNext</span><span class="eyebrow footer__item-byline">Website</span></span></a>
+<a data-underline-link="" href="https://travel-websites-case-study.netlify.app/" target="_blank" rel="noopener" aria-label="Travel case study (opens in a new tab)"><img src="https://travel-websites-case-study.netlify.app/images/og-image.jpg" loading="lazy" alt="Travel" class="thumbnail" /><span class="footer__item-text"><span class="footer__item-name">Travel</span><span class="eyebrow footer__item-byline">Websites</span></span></a>
+<a data-underline-link="" href="https://rock-bottom-brewery.netlify.app/" target="_blank" rel="noopener" aria-label="Rock Bottom Brewery case study (opens in a new tab)"><img src="https://rock-bottom-brewery.netlify.app/images/og-image.jpg" loading="lazy" alt="Rock Bottom Brewery" class="thumbnail" /><span class="footer__item-text"><span class="footer__item-name">Rock Bottom Brewery</span><span class="eyebrow footer__item-byline">Website</span></span></a>
+<a data-underline-link="" href="https://red-robin-case-study.netlify.app/" target="_blank" rel="noopener" aria-label="Red Robin case study (opens in a new tab)"><img src="https://red-robin-case-study.netlify.app/images/og-image.jpg" loading="lazy" alt="Red Robin" class="thumbnail" /><span class="footer__item-text"><span class="footer__item-name">Red Robin</span><span class="eyebrow footer__item-byline">Website</span></span></a>
+<a data-underline-link="" href="https://old-chicago.netlify.app/" target="_blank" rel="noopener" aria-label="Old Chicago case study (opens in a new tab)"><img src="https://old-chicago.netlify.app/images/og-image.jpg" loading="lazy" alt="Old Chicago" class="thumbnail" /><span class="footer__item-text"><span class="footer__item-name">Old Chicago</span><span class="eyebrow footer__item-byline">Website</span></span></a>
+<a data-underline-link="" href="https://boston-market.netlify.app/" target="_blank" rel="noopener" aria-label="Boston Market case study (opens in a new tab)"><img src="https://boston-market.netlify.app/images/og-image.jpg" loading="lazy" alt="Boston Market" class="thumbnail" /><span class="footer__item-text"><span class="footer__item-name">Boston Market</span><span class="eyebrow footer__item-byline">Website</span></span></a>
+<a data-underline-link="" href="https://energy-information-administration.netlify.app/" target="_blank" rel="noopener" aria-label="Energy Information Administration (EIA) case study (opens in a new tab)"><img src="https://energy-information-administration.netlify.app/images/og-image.jpg" loading="lazy" alt="Energy Information Administration (EIA)" class="thumbnail" /><span class="footer__item-text"><span class="footer__item-name">Energy Information Administration (EIA)</span></span></a>
+<a data-underline-link="" href="https://fastsigns.netlify.app/" target="_blank" rel="noopener" aria-label="FastSigns case study (opens in a new tab)"><img src="https://fastsigns.netlify.app/images/og-image.jpg" loading="lazy" alt="FastSigns" class="thumbnail" /><span class="footer__item-text"><span class="footer__item-name">FastSigns</span></span></a>
 
           </div>
         </div>
         <div class="footer__col">
           <p class="eyebrow">SharePoint</p>
           <div class="footer__links">
-<a data-underline-link="" href="https://orlando-magic.netlify.app/"><img src="https://orlando-magic.netlify.app/images/og-image.jpg" loading="lazy" alt="Orlando Magic" class="thumbnail" />Orlando Magic</a>
-<a data-underline-link="" href="https://novartis-pharmaceutical.netlify.app/"><img src="https://novartis-pharmaceutical.netlify.app/images/og-image.jpg" loading="lazy" alt="Novartis" class="thumbnail" />Novartis Pharmaceutical</a>
-<a data-underline-link="" href="https://molson-coors.netlify.app/"><img src="https://molson-coors.netlify.app/images/og-image.jpg" loading="lazy" alt="Molson Coors" class="thumbnail" />Molson Coors</a>
-<a data-underline-link="" href="https://mastercard-case-study.netlify.app/"><img src="https://mastercard-case-study.netlify.app/images/og-image.jpg" loading="lazy" alt="Mastercard" class="thumbnail" />Mastercard</a>
-<a data-underline-link="" href="https://honeywell-case-study.netlify.app/"><img src="https://honeywell-case-study.netlify.app/images/og-image.jpg" loading="lazy" alt="Honeywell Aerospace" class="thumbnail" />Honeywell Aerospace</a>
-<a data-underline-link="" href="https://education-development-center.netlify.app/"><img src="https://education-development-center.netlify.app/images/og-image.jpg" loading="lazy" alt="Education Development Center (EDC)" class="thumbnail" />Education Development Center (EDC)</a>
-<a data-underline-link="" href="https://international-monetary-fund.netlify.app/"><img src="https://international-monetary-fund.netlify.app/images/og-image.jpg" loading="lazy" alt="International Monetary Fund (IMF)" class="thumbnail" />International Monetary Fund (IMF)</a>
+<a data-underline-link="" href="https://orlando-magic.netlify.app/" target="_blank" rel="noopener" aria-label="Orlando Magic case study (opens in a new tab)"><img src="https://orlando-magic.netlify.app/images/og-image.jpg" loading="lazy" alt="Orlando Magic" class="thumbnail" /><span class="footer__item-text"><span class="footer__item-name">Orlando Magic</span><span class="eyebrow footer__item-byline">Recruiting App</span></span></a>
+<a data-underline-link="" href="https://novartis-pharmaceutical.netlify.app/" target="_blank" rel="noopener" aria-label="Novartis Pharmaceutical case study (opens in a new tab)"><img src="https://novartis-pharmaceutical.netlify.app/images/og-image.jpg" loading="lazy" alt="Novartis" class="thumbnail" /><span class="footer__item-text"><span class="footer__item-name">Novartis Pharmaceutical</span><span class="eyebrow footer__item-byline">SharePoint Intranet</span></span></a>
+<a data-underline-link="" href="https://molson-coors.netlify.app/" target="_blank" rel="noopener" aria-label="Molson Coors case study (opens in a new tab)"><img src="https://molson-coors.netlify.app/images/og-image.jpg" loading="lazy" alt="Molson Coors" class="thumbnail" /><span class="footer__item-text"><span class="footer__item-name">Molson Coors</span><span class="eyebrow footer__item-byline">SharePoint Intranet</span></span></a>
+<a data-underline-link="" href="https://mastercard-case-study.netlify.app/" target="_blank" rel="noopener" aria-label="Mastercard case study (opens in a new tab)"><img src="https://mastercard-case-study.netlify.app/images/og-image.jpg" loading="lazy" alt="Mastercard" class="thumbnail" /><span class="footer__item-text"><span class="footer__item-name">Mastercard</span><span class="eyebrow footer__item-byline">SharePoint Intranet</span></span></a>
+<a data-underline-link="" href="https://honeywell-case-study.netlify.app/" target="_blank" rel="noopener" aria-label="Honeywell Aerospace case study (opens in a new tab)"><img src="https://honeywell-case-study.netlify.app/images/og-image.jpg" loading="lazy" alt="Honeywell Aerospace" class="thumbnail" /><span class="footer__item-text"><span class="footer__item-name">Honeywell Aerospace</span><span class="eyebrow footer__item-byline">Ordering System</span></span></a>
+<a data-underline-link="" href="https://education-development-center.netlify.app/" target="_blank" rel="noopener" aria-label="Education Development Center (EDC) case study (opens in a new tab)"><img src="https://education-development-center.netlify.app/images/og-image.jpg" loading="lazy" alt="Education Development Center (EDC)" class="thumbnail" /><span class="footer__item-text"><span class="footer__item-name">Education Development Center (EDC)</span><span class="eyebrow footer__item-byline">SharePoint Intranet</span></span></a>
+<a data-underline-link="" href="https://international-monetary-fund.netlify.app/" target="_blank" rel="noopener" aria-label="International Monetary Fund (IMF) case study (opens in a new tab)"><img src="https://international-monetary-fund.netlify.app/images/og-image.jpg" loading="lazy" alt="International Monetary Fund (IMF)" class="thumbnail" /><span class="footer__item-text"><span class="footer__item-name">International Monetary Fund (IMF)</span><span class="eyebrow footer__item-byline">SharePoint Intranet</span></span></a>
             
             <!--a data-underline-link="" href="#">LinkedIn</a>
             <a data-underline-link="" href="#">Instagram</a>
@@ -894,10 +1064,10 @@
           </div>
         </div>
         <div class="footer__col">
-          <p class="eyebrow">( Contact )</p>
+          <p class="eyebrow">Contact</p>
           <div class="footer__links">
             <a data-underline-link="" href="#">timhjellum@gmail.com</a>
-            <a data-underline-link=""href="tel:+13034754663">+001 303 475-4663</a>
+            <a data-underline-link="" href="tel:13034754663">+1 303 475-4663</a>
           </div>
         </div>
       </div>

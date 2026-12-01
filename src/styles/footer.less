@@ -61,6 +61,7 @@
 		flex-flow: column;
 		align-items: flex-start;
 		gap: 0.25em;
+
 		a {
 			color: inherit;
 			font-size: 1.5em;
@@ -69,26 +70,55 @@
 			overflow-wrap: anywhere; // long email addresses on narrow phones
 			display: flex;
 			width: 100%;
+			height: 100px;
 			padding: .5em;
-  background: rgba(var(--navy-3--rgb), 0.4);
-  border: 1px solid rgba(var(--navy-4--rgb), 0.4);
-  border-radius: 12px;
-  transition:
-    background 0.3s ease,
-	color 0.3s ease,
-    border 0.3s ease,
-    transform 0.3s ease;
-  &:hover {
-    transform: translateY(2px);
-    background: rgba(var(--navy-3--rgb), 0.6);
-    border: 1px solid rgba(var(--navy-4--rgb), 0.6);
-  }
+			background: rgba(var(--navy-3--rgb), 0.4);
+			border: 1px solid rgba(var(--navy-4--rgb), 0.4);
+			border-radius: 12px;
+			transition:
+				background 0.3s ease,
+				color 0.3s ease,
+				border 0.3s ease,
+				transform 0.3s ease;
+
+			&:hover {
+				transform: translateY(2px);
+				background: rgba(var(--navy-3--rgb), 0.6);
+				border: 1px solid rgba(var(--navy-4--rgb), 0.6);
+			}
+
 			//transition: color 0.3s ease;
+			align-items: center; // thumbnail and the name/byline block centred on each other
+
 			img {
 				width: 120px;
 				margin-right: 1em;
-				
+				flex: none;
 			}
+
+			/* project name with its byline stacked underneath */
+			.footer__item-text {
+				display: flex;
+				flex-direction: column;
+				gap: 0.4em;
+				min-width: 0;
+
+				.footer__item-name {
+					max-height: 44px;
+					overflow: clip;
+				}
+			}
+
+			.footer__item-byline {
+				/* smaller and lighter than the column headings that share .eyebrow;
+				   colour (--sky) and the mono caps come from the shared .eyebrow */
+				font-size: 0.5em; // half the project name
+				font-weight: 400;
+				line-height: 1.3;
+				opacity: 0.75;
+				letter-spacing: 0.1em;
+			}
+
 			&:focus-visible {
 				outline: 2px solid var(--focus);
 				outline-offset: 4px;

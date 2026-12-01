@@ -1,0 +1,176 @@
+// Loaded on its own by scripts/cases.js, so pull in the shared variables (outputs no CSS).
+@import (reference) "./variables.less";
+
+/* ==========================================================================
+   ENERGY INFORMATION ADMINISTRATION (EIA) — case-study panel (#eia)
+   Same hero as the case study (energy-information-administration.netlify.app):
+   the grid photo, a left-to-right shade, and faint vertical data streams
+   (scripts/eia.js) over its right half.
+   ========================================================================== */
+
+.eia {
+	--eia-blue: #3b9eff;   /* EIA accent */
+	--eia-green: #29d97e;  /* EIA pop: the "standard" in the headline */
+	--eia-scrim: 7, 10, 16;
+
+	/* ---------- fill the horizontal-scroll panel ---------- */
+	&.horizontal__panel > .horizontal__panel-inner {
+		padding: 0;
+		height: 100%;
+		display: flex;
+		flex-direction: column;
+	}
+
+	/* ---------- hero ---------- */
+	.hero {
+		position: relative;
+		overflow: hidden;
+		flex: 1 1 auto;
+		min-height: 100%;
+		display: flex;
+		align-items: center;
+		padding: 32px 20px; /* phones: the panel is only 30em tall */
+		background: var(--bg) url("../images/eia__hero.jpg") center 42% / cover no-repeat;
+		/* the case study's green-to-blue rule along the bottom */
+		border-bottom: 3px solid;
+		border-image: linear-gradient(90deg, var(--eia-green), var(--eia-blue)) 1;
+	}
+
+	/* shade so the copy reads over the photo: even on phones (copy spans the width) */
+	.hero::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(180deg, rgba(var(--eia-scrim), 0.9) 0%, rgba(var(--eia-scrim), 0.8) 100%);
+	}
+
+	/* top and bottom fade into the page; drawn over the streams */
+	.hero::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		background: linear-gradient(180deg, var(--bg) 0%, rgba(var(--eia-scrim), 0) 16%, rgba(var(--eia-scrim), 0) 82%, rgba(var(--eia-scrim), 0.6) 100%);
+	}
+
+	/* data streams: slow vertical light bars over the right half of the photo */
+	.hero-streams {
+		position: absolute;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		width: 50%;
+		overflow: hidden;
+		pointer-events: none;
+		container-type: size;
+		opacity: 0.6; /* phones: the copy spans the width */
+		/* fade in from the middle so nothing sits behind the headline */
+		-webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 45%);
+		mask-image: linear-gradient(90deg, transparent 0%, #000 45%);
+
+		span {
+			position: absolute;
+			top: 0;
+			border-radius: 2px;
+			mix-blend-mode: screen;
+			will-change: transform;
+			animation: eia-stream linear infinite;
+		}
+
+		/* every other stream travels bottom to top */
+		span:nth-child(even) {
+			animation-direction: reverse;
+		}
+	}
+
+	.hero-inner {
+		position: relative;
+		z-index: 1;
+		width: 100%;
+		max-width: 620px;
+	}
+
+	.kicker {
+		display: block;
+		margin-bottom: 14px;
+		font-family: "IBM Plex Mono", ui-monospace, monospace;
+		font-weight: 500;
+		font-size: 11px;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--eia-blue);
+	}
+
+	h1 {
+		margin: 0 0 16px;
+		font-family: var(--font-body);
+		font-weight: 700;
+		font-size: 2rem;
+		line-height: 1.08;
+		letter-spacing: -0.02em;
+		color: #eef3fb;
+		text-shadow: 0 2px 24px rgba(0, 0, 0, 0.6);
+		text-wrap: balance;
+
+		em {
+			font-style: normal;
+			color: var(--eia-green);
+		}
+	}
+
+	p {
+		margin: 0;
+		max-width: 520px;
+		font-family: var(--font-body);
+		font-size: 0.95rem;
+		line-height: 1.55;
+		color: #eef3fb;
+		text-shadow: 0 1px 14px rgba(0, 0, 0, 0.7);
+	}
+
+	/* tablets and up: the case study's spacing and left-to-right shade */
+	@media @mq-md {
+		.hero {
+			padding: clamp(56px, 10vw, 96px) clamp(20px, 6vw, 64px) clamp(64px, 10vw, 100px);
+		}
+
+		.hero::before {
+			background: linear-gradient(96deg, rgba(var(--eia-scrim), 0.94) 0%, rgba(var(--eia-scrim), 0.88) 32%, rgba(var(--eia-scrim), 0.5) 60%, rgba(var(--eia-scrim), 0.12) 100%);
+		}
+
+		.hero-streams {
+			opacity: 1;
+		}
+
+		.kicker {
+			margin-bottom: 18px;
+			font-size: 12px;
+		}
+
+		h1 {
+			margin-bottom: 26px;
+			font-size: clamp(2.2rem, 5.2vw, 4rem);
+		}
+
+		p {
+			font-size: clamp(1rem, 1.5vw, 1.15rem);
+			line-height: 1.65;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.hero-streams span {
+			animation-play-state: paused;
+		}
+	}
+}
+
+@keyframes eia-stream {
+	from {
+		transform: translateY(-100%);
+	}
+
+	to {
+		transform: translateY(100cqh);
+	}
+}
