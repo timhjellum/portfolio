@@ -1,12 +1,12 @@
 {
   "name": "Atomic Labs Portfolio",
   "short_name": "Atomic Labs",
-  "description": "Atomic Labs Portfolio",
+  "description": "UX and information architecture case studies by Tim (Timber) Hjellum",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#0a0a10",
+  "theme_color": "#0a0a10",
   "icons": [
     {
       "src": "/images/icon-192.png",
